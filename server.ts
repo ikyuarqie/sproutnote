@@ -1,10 +1,14 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { GoogleGenAI } from '@google/genai';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
+const isProd = process.env.NODE_ENV === 'production';
 
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
@@ -175,6 +179,22 @@ ${previousContext}`;
   }
 });
 
+if (isProd) {
+  const distPath = path.join(__dirname, 'dist');
+  app.use(express.static(distPath));
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      next();
+      return;
+    }
+    if (req.path.startsWith('/api')) {
+      next();
+      return;
+    }
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
+
 app.listen(PORT, () => {
-  console.log(`SproutNote API listening on http://localhost:${PORT}`);
+  console.log(`SproutNote listening on http://localhost:${PORT}`);
 });

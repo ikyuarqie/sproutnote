@@ -10,18 +10,21 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "start": "cross-env NODE_ENV=production tsx server.ts",
     "start:api": "tsx server.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
     "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
     "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "firebase": "^13.4.0",
     "lucide-react": "^1.85.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -34,7 +37,6 @@
     "concurrently": "^10.0.7",
     "oxlint": "^1.94.0",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }
