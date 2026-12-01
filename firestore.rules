@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(teacherId) {
+      return isSignedIn() && request.auth.uid == teacherId;
+    }
+
+    match /classes/{classId} {
+      allow read, delete: if isOwner(resource.data.teacherId);
+      allow create: if isOwner(request.resource.data.teacherId);
+      allow update: if isOwner(resource.data.teacherId)
+        && isOwner(request.resource.data.teacherId);
+    }
+
+    match /students/{studentId} {
+      allow read, delete: if isOwner(resource.data.teacherId);
+      allow create: if isOwner(request.resource.data.teacherId);
+      allow update: if isOwner(resource.data.teacherId)
+        && isOwner(request.resource.data.teacherId);
+    }
+
+    match /summaries/{summaryId} {
+      allow read, delete: if isOwner(resource.data.teacherId);
+      allow create: if isOwner(request.resource.data.teacherId);
+      allow update: if isOwner(resource.data.teacherId)
+        && isOwner(request.resource.data.teacherId);
+    }
+
+    match /configs/{teacherId} {
+      allow read, write: if isOwner(teacherId);
+    }
+  }
+}
