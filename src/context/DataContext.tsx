@@ -15,9 +15,7 @@ import type {
 } from '../types';
 import { DEFAULT_CONFIG } from '../types';
 import { useAuth } from './AuthContext';
-import { isFirebaseConfigured } from '../lib/firebase';
 import * as fb from '../lib/firebase';
-import * as local from '../lib/localStore';
 
 interface DataContextValue {
   classes: ClassRecord[];
@@ -62,8 +60,7 @@ interface DataContextValue {
 const DataContext = createContext<DataContextValue | null>(null);
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { teacherId, isDemo } = useAuth();
-  const useCloud = isFirebaseConfigured && !isDemo && Boolean(teacherId);
+  const { teacherId } = useAuth();
 
   const [classes, setClasses] = useState<ClassRecord[]>([]);
   const [students, setStudents] = useState<StudentRecord[]>([]);
@@ -84,27 +81,20 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
     setLoading(true);
     try {
-      if (useCloud) {
-        const [c, s, sum, cfg] = await Promise.all([
-          fb.listClasses(teacherId),
-          fb.listStudents(teacherId),
-          fb.listSummaries(teacherId),
-          fb.getConfig(teacherId),
-        ]);
-        setClasses(c);
-        setStudents(s);
-        setSummaries(sum);
-        setConfig(cfg);
-      } else {
-        setClasses(local.localListClasses());
-        setStudents(local.localListStudents());
-        setSummaries(local.localListSummaries());
-        setConfig(local.localGetConfig());
-      }
+      const [c, s, sum, cfg] = await Promise.all([
+        fb.listClasses(teacherId),
+        fb.listStudents(teacherId),
+        fb.listSummaries(teacherId),
+        fb.getConfig(teacherId),
+      ]);
+      setClasses(c);
+      setStudents(s);
+      setSummaries(sum);
+      setConfig(cfg);
     } finally {
       setLoading(false);
     }
-  }, [teacherId, useCloud]);
+  }, [teacherId]);
 
   useEffect(() => {
     void refresh();
@@ -119,68 +109,51 @@ export function DataProvider({ children }: { children: ReactNode }) {
       loading,
       refresh,
       addClass: async (data) => {
-        const created = useCloud
-          ? await fb.createClass(teacherId!, data)
-          : local.localCreateClass(data);
+        const created = await fb.createClass(teacherId!, data);
         await refresh();
         return created;
       },
       editClass: async (classId, data, previousName) => {
-        if (useCloud) {
-          await fb.updateClass(classId, teacherId!, data, previousName);
-        } else {
-          local.localUpdateClass(classId, data, previousName);
-        }
+        await fb.updateClass(classId, teacherId!, data, previousName);
         await refresh();
       },
       removeClass: async (classId) => {
-        if (useCloud) await fb.deleteClass(classId);
-        else local.localDeleteClass(classId);
+        await fb.deleteClass(classId);
         await refresh();
       },
       addStudent: async (data) => {
-        const created = useCloud
-          ? await fb.createStudent(teacherId!, data)
-          : local.localCreateStudent(data);
+        const created = await fb.createStudent(teacherId!, data);
         await refresh();
         return created;
       },
       editStudent: async (studentId, data) => {
-        if (useCloud) await fb.updateStudent(studentId, data);
-        else local.localUpdateStudent(studentId, data);
+        await fb.updateStudent(studentId, data);
         await refresh();
       },
       removeStudent: async (studentId) => {
-        if (useCloud) await fb.deleteStudent(studentId);
-        else local.localDeleteStudent(studentId);
+        await fb.deleteStudent(studentId);
         await refresh();
       },
       addSummary: async (data) => {
-        const created = useCloud
-          ? await fb.createSummary(teacherId!, data)
-          : local.localCreateSummary(data);
+        const created = await fb.createSummary(teacherId!, data);
         await refresh();
         return created;
       },
       editSummary: async (summaryId, data) => {
-        if (useCloud) await fb.updateSummary(summaryId, data);
-        else local.localUpdateSummary(summaryId, data);
+        await fb.updateSummary(summaryId, data);
         await refresh();
       },
       removeSummary: async (summaryId) => {
-        if (useCloud) await fb.deleteSummary(summaryId);
-        else local.localDeleteSummary(summaryId);
+        await fb.deleteSummary(summaryId);
         await refresh();
       },
       saveConfig: async (next) => {
         const payload = { ...next, teacherId: teacherId!, updatedAt: Date.now() };
-        if (useCloud) await fb.saveConfig(payload);
-        else local.localSaveConfig(payload);
+        await fb.saveConfig(payload);
         setConfig(payload);
       },
       loadSampleClassroom: async () => {
-        if (useCloud) await fb.seedSampleClassroom(teacherId!);
-        else local.localSeedSample();
+        await fb.seedSampleClassroom(teacherId!);
         await refresh();
       },
       summariesForStudent: (studentId) =>
@@ -195,7 +168,6 @@ export function DataProvider({ children }: { children: ReactNode }) {
     config,
     loading,
     refresh,
-    useCloud,
     teacherId,
   ]);
 

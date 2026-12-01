@@ -3,7 +3,7 @@ import { Sprout } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function LoginScreen() {
-  const { signIn, signInDemo, firebaseReady } = useAuth();
+  const { signIn, firebaseReady } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -45,25 +45,15 @@ export function LoginScreen() {
               </button>
             ) : (
               <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Firebase env vars are not set. You can still explore with local demo storage, or add
-                credentials from <code>.env.example</code>.
+                Firebase is not configured. Add <code>VITE_FIREBASE_*</code> values from{' '}
+                <code>.env.example</code> and rebuild.
               </div>
             )}
 
-            <button
-              type="button"
-              className="btn-secondary w-full py-2.5"
-              onClick={signInDemo}
-            >
-              Continue in local demo mode
-            </button>
-
-            {error ? (
-              <p className="text-sm text-red-600">{error}</p>
-            ) : null}
+            {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
             <p className="text-center text-xs text-ink-400">
-              Per-teacher private data. Ownership-protected Firestore rules when cloud-connected.
+              Sign in with Google. Your classes, students, and summaries stay private to your account.
             </p>
           </div>
         </div>

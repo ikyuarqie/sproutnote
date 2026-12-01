@@ -15,7 +15,6 @@ A daylight-first workspace for teachers to manage classes and students, then tur
 - React + TypeScript + Tailwind CSS (Vite)
 - Express (`server.ts`) → `POST /api/generate-summary` via Azure OpenAI (`gpt-4o-mini`)
 - Firebase Auth (Google) + Cloud Firestore with ownership rules
-- Local demo mode (localStorage) when Firebase env is not configured
 
 ## Setup
 
@@ -44,8 +43,6 @@ npm run dev
 
 - Web: http://localhost:5173  
 - API: http://localhost:3001  
-
-Without Firebase credentials, choose **Continue in local demo mode** on the login screen.
 
 ## Live
 

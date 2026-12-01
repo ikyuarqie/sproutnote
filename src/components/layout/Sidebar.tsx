@@ -25,7 +25,7 @@ export function Sidebar({
   view: AppView;
   onNavigate: (v: AppView) => void;
 }) {
-  const { user, isDemo, signOut } = useAuth();
+  const { user, signOut } = useAuth();
 
   return (
     <aside className="flex h-full w-[260px] shrink-0 flex-col border-r border-ink-200/80 bg-white/80 backdrop-blur">
@@ -67,12 +67,7 @@ export function Sidebar({
 
       <div className="border-t border-ink-100 p-4">
         <div className="mb-3 truncate text-xs text-ink-500">
-          {user?.displayName || user?.email || (isDemo ? 'Local demo teacher' : 'Signed out')}
-          {isDemo ? (
-            <span className="ml-1 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700">
-              Demo
-            </span>
-          ) : null}
+          {user?.displayName || user?.email || 'Signed out'}
         </div>
         <button type="button" className="btn-secondary w-full" onClick={() => void signOut()}>
           <LogOut size={16} />

@@ -13,21 +13,13 @@ import {
   signOutUser,
   subscribeToAuth,
 } from '../lib/firebase';
-import {
-  isLocalDemoSignedIn,
-  localSignInDemo,
-  localSignOutDemo,
-  LOCAL_TEACHER_ID,
-} from '../lib/localStore';
 
 interface AuthContextValue {
   user: User | null;
   teacherId: string | null;
   loading: boolean;
-  isDemo: boolean;
   firebaseReady: boolean;
   signIn: () => Promise<void>;
-  signInDemo: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -35,7 +27,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [demo, setDemo] = useState(isLocalDemoSignedIn());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -52,26 +43,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      teacherId: user?.uid ?? (demo ? LOCAL_TEACHER_ID : null),
+      teacherId: user?.uid ?? null,
       loading,
-      isDemo: demo && !user,
       firebaseReady: isFirebaseConfigured,
       signIn: async () => {
         await signInWithGoogle();
-        localSignOutDemo();
-        setDemo(false);
-      },
-      signInDemo: () => {
-        localSignInDemo();
-        setDemo(true);
       },
       signOut: async () => {
-        if (user) await signOutUser();
-        localSignOutDemo();
-        setDemo(false);
+        await signOutUser();
       },
     }),
-    [user, demo, loading],
+    [user, loading],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
