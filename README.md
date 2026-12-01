@@ -1,19 +1,19 @@
 # SproutNote
 
-A daylight-first workspace for teachers to manage classes and students, then turn weekly classroom observations into warm, copy-paste-ready parent messages with Gemini.
+A daylight-first workspace for teachers to manage classes and students, then turn weekly classroom observations into warm, copy-paste-ready parent messages with Azure OpenAI.
 
 ## Features
 
-- **Draft Summary** — compose weekly notes, generate with Gemini, edit Subject / Header / Body / Footer, copy or save
+- **Draft Summary** — compose weekly notes, generate with AI, edit Subject / Header / Body / Footer, copy or save
 - **Class Master** — CRUD classes; renaming syncs across students
 - **Student Roster** — CRUD roster, class filters, sample classroom seed, shortcuts to draft/history
 - **History Archive** — filter, inspect, revise, re-copy, or delete past summaries
-- **Message Config** — templates with `$parent_name`, `$kid_name`, `$class_name`, `$week`, plus Gemini defaults
+- **Message Config** — templates with `$parent_name`, `$kid_name`, `$class_name`, `$week`, plus AI defaults
 
 ## Stack
 
 - React + TypeScript + Tailwind CSS (Vite)
-- Express (`server.ts`) → `POST /api/generate-summary` via `@google/genai`
+- Express (`server.ts`) → `POST /api/generate-summary` via Azure OpenAI (`gpt-4o-mini`)
 - Firebase Auth (Google) + Cloud Firestore with ownership rules
 - Local demo mode (localStorage) when Firebase env is not configured
 
@@ -28,7 +28,9 @@ cp .env.example .env
 2. Set at minimum:
 
 ```env
-GEMINI_API_KEY=your_gemini_api_key
+AZURE_OPENAI_API_KEY=your_azure_openai_api_key
+AZURE_OPENAI_ENDPOINT=https://mendixaisoltius.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=gpt-4o-mini
 ```
 
 3. (Optional) Add Firebase web app config (`VITE_FIREBASE_*`) and deploy `firestore.rules`.
@@ -44,6 +46,10 @@ npm run dev
 - API: http://localhost:3001  
 
 Without Firebase credentials, choose **Continue in local demo mode** on the login screen.
+
+## Live
+
+https://sproutnote-production.up.railway.app
 
 ## Firestore indexes
 
@@ -61,4 +67,4 @@ Queries filter by `teacherId` and order by name / `createdAt`. If the console pr
 |---------------|--------------------------------------|
 | `npm run dev` | Vite + Express API together          |
 | `npm run build` | Production frontend build          |
-| `npm run start:api` | API only                         |
+| `npm run start` | Production server (API + static)   |

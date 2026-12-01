@@ -395,7 +395,7 @@ export function DraftSummary({ initialStudentId }: DraftSummaryProps) {
               onChange={(e) => setUseContinuity(e.target.checked)}
             />
             <span>
-              Include this student&apos;s recent saved summaries as continuity context for Gemini
+              Include this student&apos;s recent saved summaries as continuity context for AI
             </span>
           </label>
 

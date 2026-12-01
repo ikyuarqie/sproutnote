@@ -19,7 +19,7 @@ const TITLES: Record<AppView, { crumb: string; subtitle: string }> = {
   },
   config: {
     crumb: 'Message Config',
-    subtitle: 'Templates, tone defaults, and Gemini preferences',
+    subtitle: 'Templates, tone defaults, and AI preferences',
   },
 };
 

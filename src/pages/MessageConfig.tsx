@@ -146,7 +146,7 @@ export function MessageConfig() {
 
         <section className="card p-5">
           <h2 className="mb-4 font-display text-lg font-semibold text-ink-900">
-            Gemini defaults
+            AI defaults
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
